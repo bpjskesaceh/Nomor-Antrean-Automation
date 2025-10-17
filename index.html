@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard Antrean - BPJS</title>
+
+  <!-- Font Nunito -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --g1: #dff6ff;
+      --g2: #e8dfff;
+      --g3: #ffe6f0;
+      --card-bg: rgba(255,255,255,0.16);
+      --card-border: rgba(255,255,255,0.35);
+      --text-dark: #052b3b;
+      --accent-1: #7ad7ff;
+      --accent-2: #9a7bff;
+      --accent-3: #ff83c7;
+    }
+
+    *{box-sizing:border-box;}
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:"Nunito",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      color:var(--text-dark);
+    }
+
+    body{
+      background: radial-gradient(1200px 600px at 10% 20%, rgba(122,215,255,0.18), transparent 8%),
+                  radial-gradient(1000px 500px at 90% 80%, rgba(154,123,255,0.12), transparent 10%),
+                  linear-gradient(135deg,var(--g1) 0%, var(--g2) 50%, var(--g3) 100%);
+      background-attachment: fixed;
+      padding:20px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{ max-width:1300px; margin:12px auto; position:relative; min-height:calc(100vh - 24px); }
+
+    .logo{
+      position:absolute;
+      left:12px;
+      top:18px;
+      max-width:140px;
+      height:auto;
+      display:block;
+      object-fit:contain;
+      margin-bottom:10px;
+      overflow:visible;
+      opacity:0.96;
+      filter: drop-shadow(0 6px 18px rgba(10,20,40,0.12));
+      border-radius:10px;
+      background:transparent;
+      transition:transform 0.3s ease, opacity 0.3s ease;
+      z-index:10;
+    }
+    .logo:hover{ transform:scale(1.04); opacity:1; }
+
+    .now-serving{ display:flex; gap:20px; align-items:stretch; flex-wrap:wrap; margin-top:90px; margin-bottom:18px; }
+    .card{
+      background: var(--card-bg);
+      border-radius:16px;
+      padding:18px;
+      box-shadow: 0 8px 30px rgba(10,20,30,0.08);
+      backdrop-filter: blur(12px) saturate(120%);
+      border: 1px solid var(--card-border);
+    }
+
+    .ns-left{
+      flex:1;
+      min-width:300px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      padding:30px;
+    }
+
+    .title{
+      background: linear-gradient(90deg, rgba(255,255,255,0.28), rgba(255,255,255,0.18));
+      padding:10px 20px;
+      border-radius:12px;
+      font-weight:800;
+      letter-spacing:1px;
+      color:var(--text-dark);
+      margin-bottom:18px;
+      text-transform:uppercase;
+      font-size:18px;
+      box-shadow: 0 6px 18px rgba(120,120,140,0.06) inset;
+    }
+
+    .big-number{
+      font-size:170px;
+      font-weight:900;
+      line-height:1;
+      margin:6px 0 16px;
+      color: transparent;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      -webkit-background-clip: text;
+      background-clip: text;
+      text-shadow: 0 6px 30px rgba(122,215,255,0.18), 0 0 30px rgba(154,123,255,0.08), 0 0 18px rgba(255,255,255,0.3);
+      filter: drop-shadow(0 10px 30px rgba(122,215,255,0.1));
+      transition: transform 240ms cubic-bezier(.2,.9,.3,1), text-shadow 300ms;
+    }
+    .big-number.pulse{
+      transform: scale(1.03);
+      text-shadow: 0 10px 60px rgba(122,215,255,0.45), 0 0 80px rgba(154,123,255,0.25);
+    }
+
+    .loket-badge{
+      margin-top:10px;
+      font-size:58px;
+      font-weight:800;
+      color:transparent;
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-1));
+      -webkit-background-clip: text;
+      background-clip: text;
+      text-shadow: 0 6px 26px rgba(255,131,199,0.12);
+    }
+
+    .ns-right{ width:420px; min-width:260px; }
+    .ns-right h3{ margin:0 0 12px 0; color:var(--text-dark); font-size:16px; font-weight:700; }
+
+    .mini-list{ display:flex; flex-direction:column; gap:10px; max-height:320px; overflow:hidden; }
+    .mini-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px 14px;
+      border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.18));
+      box-shadow: 0 6px 18px rgba(10,20,30,0.04);
+      font-weight:700;
+      color:var(--text-dark);
+    }
+    .mini-item .num{ font-weight:900; font-size:22px; color:var(--accent-2); }
+    .mini-item .meta{ color:var(--text-dark); font-size:13px; opacity:0.9; }
+
+    .table-wrap{ margin-top:12px; border-radius:12px; overflow:hidden; }
+    .table-scroll { overflow-x:auto; -webkit-overflow-scrolling: touch; }
+    .table-scroll::-webkit-scrollbar{ height:0; width:0; display:none; }
+
+    table{ border-collapse:collapse; width:100%; min-width:720px; color:var(--text-dark); background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.6)); }
+    thead th{ background: linear-gradient(90deg, rgba(255,255,255,0.88), rgba(255,255,255,0.8)); padding:12px; text-align:left; font-weight:800; position:sticky; top:0; z-index:2; color:var(--text-dark); }
+    tbody td{ padding:12px; border-top:1px solid rgba(0,0,0,0.04); font-size:15px; vertical-align:middle; color:var(--text-dark); }
+    tbody tr td:nth-child(3){ font-weight:800; color:var(--accent-2); }
+
+    .status-pill{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; background: linear-gradient(90deg, rgba(154,123,255,0.14), rgba(122,215,255,0.12)); color:var(--text-dark); display:inline-block; }
+
+    /* ✨ tambahan efek blink */
+    .queue-blink{ animation: blink 0.7s ease-in-out; }
+    @keyframes blink{
+      0%,100%{ opacity:1; transform:scale(1); }
+      50%{ opacity:0.5; transform:scale(1.05); }
+    }
+
+    .footer-clock{
+      position:fixed; right:18px; bottom:8px;
+      background: rgba(255,255,255,0.18);
+      padding:10px 14px;
+      border-radius:12px;
+      font-weight:700;
+      color:var(--text-dark);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(10,20,30,0.06);
+      margin-bottom:20px;
+    }
+
+    @media (max-width:980px){
+      .big-number{ font-size:92px; }
+      .loket-badge{ font-size:34px; }
+      .logo{ max-width:100px; left:8px; top:10px; }
+      .ns-right{ width:100%; }
+      .now-serving{ flex-direction:column; margin-top:70px; }
+    }
+
+    @media (max-width:620px){
+      body{ padding:12px; }
+      .big-number{ font-size:64px; }
+      .loket-badge{ font-size:28px; }
+      thead th, tbody td{ font-size:13px; padding:10px; }
+      table{ min-width:640px; }
+      .mini-item .num{ font-size:18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <img class="logo" src="logo-dashboard.png" alt="Logo BPJS Kesehatan">
+
+    <div class="now-serving">
+      <div class="ns-left card">
+        <div class="title">ANTREAN DIPANGGIL</div>
+        <div id="servingNumber" class="big-number">—</div>
+        <div id="servingLoket" class="loket-badge">—</div>
+      </div>
+
+      <div class="ns-right card">
+        <h3>Daftar Panggilan Berikutnya</h3>
+        <div id="miniList" class="mini-list">
+          <div class="mini-item"><div class="num">—</div><div class="meta">Belum ada</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <h3 style="margin:0 0 6px 0">Daftar Antrean</h3>
+      <p id="queueCount" style="margin:0 0 12px 0;font-weight:700;color:#052b3b;opacity:0.8">
+        Antrean tersisa: —
+      </p>
+      <div class="table-scroll">
+        <table id="mainTableElement">
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th>Nama Peserta</th>
+              <th style="width:130px">Nomor Antrean</th>
+              <th>Jenis Layanan</th>
+              <th style="width:110px">Loket</th>
+              <th style="width:120px">Status Antrean</th>
+            </tr>
+          </thead>
+          <tbody id="mainTable">
+            <tr><td colspan="6" style="text-align:center;padding:28px;color:rgba(0,0,0,0.45)">Memuat...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="clock" class="footer-clock">—</div>
+
+  <script>
+    const SHEET_ID = "120UsoqLcw4eZZCLjd2z90mPKRRXKdC8DBjn-9ImRzfE";
+    const BASE_OPENSHEET = "https://opensheet.elk.sh";
+    const REFRESH_MS = 8000;
+    const MAX_NEXT_CALLS = 2;
+    const MAX_TABLE_ROWS = 50;
+
+    function todaySheetName(){
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    async function fetchSheetJson(sheetName){
+      const url = `${BASE_OPENSHEET}/${SHEET_ID}/${encodeURIComponent(sheetName)}`;
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('Sheet not found: ' + sheetName);
+      return await res.json();
+    }
+
+    function normalizeRow(r){
+      const map = {};
+      for(const k in r) map[k.toLowerCase().trim()] = r[k];
+      return {
+        timestamp: map['timestamp'] || map['waktu'] || "",
+        nama: map['nama lengkap'] || map['nama peserta'] || "",
+        nomor: map['nomor antrean'] || map['nomor antrian'] || "",
+        jenis: map['jenis layanan'] || map['layanan'] || "",
+        status: map['status antrean'] || map['status antrian'] || "",
+        loket: map['loket'] || ""
+      };
+    }
+
+    function escapeHtml(s){ return String(s || '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    function sortByTimestamp(a,b){
+      const ta = Date.parse(a.timestamp || '') || 0;
+      const tb = Date.parse(b.timestamp || '') || 0;
+      return ta - tb;
+    }
+
+    // ✨ Fitur baru dimasukkan di sini tanpa mengubah logika lain
+    function renderFromRows(rows){
+      const parsed = rows.map(normalizeRow).filter(r => r.nama || r.nomor).sort(sortByTimestamp);
+      const serving = parsed.find(r => /sedang\s*dilayani/i.test(r.status)) || parsed.find(r => /sedang/i.test(r.status));
+
+      const numEl = document.getElementById('servingNumber');
+      const lokEl = document.getElementById('servingLoket');
+
+      numEl.textContent = serving ? (serving.nomor || '—') : '—';
+      lokEl.textContent = serving ? (serving.loket || '-') : '-';
+
+      if(serving){
+        numEl.classList.add('pulse');
+        setTimeout(()=> numEl.classList.remove('pulse'), 900);
+      }
+
+      const waiting = parsed.filter(r => /menunggu/i.test(r.status));
+      const nextTwo = waiting.slice(0, MAX_NEXT_CALLS);
+      const miniEl = document.getElementById('miniList');
+      miniEl.innerHTML = '';
+      if(nextTwo.length === 0){
+        miniEl.innerHTML = '<div class="mini-item"><div class="num">—</div><div class="meta">Belum ada</div></div>';
+      } else {
+        nextTwo.forEach(m=>{
+          const nd = document.createElement('div');
+          nd.className = 'mini-item';
+          nd.innerHTML = `<div class="num">${escapeHtml(m.nomor)}</div><div class="meta">${escapeHtml(m.nama)} • ${escapeHtml(m.loket || '-')}</div>`;
+          miniEl.appendChild(nd);
+        });
+      }
+
+      // 🔹 Filter antrean selain "Selesai"
+      const visibleRows = parsed.filter(r => !/selesai/i.test(r.status));
+      const count = visibleRows.length;
+
+      // 🔹 Update jumlah antrean tersisa
+      const countEl = document.getElementById('queueCount');
+      const oldText = countEl.textContent;
+      const newText = count > 0 ? `Antrean tersisa: ${count} orang` : 'Tidak ada antrean aktif';
+      countEl.textContent = newText;
+      if(oldText !== newText){
+        countEl.classList.add('queue-blink');
+        setTimeout(()=> countEl.classList.remove('queue-blink'), 700);
+      }
+
+      // 🔹 Render tabel
+      const tbody = document.getElementById('mainTable');
+      tbody.innerHTML = '';
+      if(count === 0){
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:rgba(0,0,0,0.45)">Tidak ada antrean aktif</td></tr>';
+      } else {
+        visibleRows.slice(0, MAX_TABLE_ROWS).forEach((r,i)=>{
+          const st = escapeHtml(r.status || 'Menunggu');
+          tbody.innerHTML += `
+            <tr>
+              <td>${i+1}</td>
+              <td>${escapeHtml(r.nama)}</td>
+              <td style="font-weight:800">${escapeHtml(r.nomor)}</td>
+              <td>${escapeHtml(r.jenis)}</td>
+              <td>${escapeHtml(r.loket)}</td>
+              <td><span class="status-pill">${st}</span></td>
+            </tr>`;
+        });
+      }
+    }
+
+    async function loadAndRender(){
+      try{
+        const today = todaySheetName();
+        let rows = [];
+        try{ rows = await fetchSheetJson(today); }
+        catch{ rows = await fetchSheetJson('Data Antrean'); }
+        renderFromRows(rows);
+      }catch(err){
+        console.error(err);
+        document.getElementById('mainTable').innerHTML =
+          '<tr><td colspan="6" style="text-align:center;padding:28px;color:rgba(0,0,0,0.45)">Gagal memuat data</td></tr>';
+        document.getElementById('miniList').innerHTML =
+          '<div class="mini-item"><div class="num">—</div><div class="meta">Gagal memuat</div></div>';
+        document.getElementById('servingNumber').textContent = '—';
+        document.getElementById('servingLoket').textContent = '-';
+      }
+    }
+
+    function startClock(){
+      const el = document.getElementById('clock');
+      function tick(){
+        const now = new Date();
+        el.textContent = now.toLocaleString('id-ID', {
+          weekday:'short', day:'2-digit', month:'short', year:'numeric',
+          hour:'2-digit', minute:'2-digit', second:'2-digit'
+        });
+      }
+      tick();
+      setInterval(tick,1000);
+    }
+
+    loadAndRender();
+    startClock();
+    setInterval(loadAndRender, REFRESH_MS);
+  </script>
+</body>
+</html>
